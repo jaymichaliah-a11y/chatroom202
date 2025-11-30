@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chatroom 202</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    #chat { border: 1px solid gray; padding: 10px; height: 300px; overflow-y: auto; margin-top: 20px; }
+    #messageInput { width: 70%; }
+    button { padding: 5px 10px; }
+  </style>
+</head>
+<body>
+
+<h2>Chatroom 202</h2>
+
+<div id="loginDiv">
+  <input type="text" id="codeInput" placeholder="Enter access code">
+  <button onclick="checkCode()">Enter</button>
+</div>
+
+<div id="chatDiv" style="display:none;">
+  <input type="text" id="nameInput" placeholder="Enter your name">
+  <div id="chat"></div>
+  <input type="text" id="messageInput" placeholder="Type a message">
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+  const ACCESS_CODE = "2911";
+  let userName = "";
+  let messages = JSON.parse(localStorage.getItem("chat202")) || [];
+
+  const chatDiv = document.getElementById("chatDiv");
+  const loginDiv = document.getElementById("loginDiv");
+  const chatBox = document.getElementById("chat");
+
+  function checkCode() {
+    const code = document.getElementById("codeInput").value;
+    if(code === ACCESS_CODE) {
+      loginDiv.style.display = "none";
+      chatDiv.style.display = "block";
+      renderMessages();
+    } else {
+      alert("Wrong code!");
+    }
+  }
+
+  function sendMessage() {
+    if(!userName) {
+      const name = document.getElementById("nameInput").value.trim();
+      if(!name) { alert("Enter your name!"); return; }
+      userName = name;
+      document.getElementById("nameInput").disabled = true;
+    }
+    const messageText = document.getElementById("messageInput").value.trim();
+    if(!messageText) return;
+    const msg = { user: userName, message: messageText, time: new Date().toLocaleTimeString() };
+    messages.push(msg);
+    localStorage.setItem("chat202", JSON.stringify(messages));
+    document.getElementById("messageInput").value = "";
+    renderMessages();
+  }
+
+  function renderMessages() {
+    chatBox.innerHTML = messages.map(m => `<p><b>${m.user} (${m.time}):</b> ${m.message}</p>`).join("");
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+</script>
+
+</body>
+</html>
